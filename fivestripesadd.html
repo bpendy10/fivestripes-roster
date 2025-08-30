@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Player - Five Stripes</title>
+</head>
+<body>
+  <h2>Add a Player</h2>
+  <form id="playerForm">
+    <label>Name:</label>
+    <input type="text" id="name" required><br><br>
+
+    <label>Position:</label>
+    <input type="text" id="position" required><br><br>
+
+    <label>Jersey Number:</label>
+    <input type="number" id="jersey" required><br><br>
+
+    <label>Season:</label>
+    <select id="season"></select><br><br>
+
+    <button type="submit">Add Player</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwTkPxRARoe0R5Q8KEUp9TfkEaY9nADcGEIwktZO__LdInkJS37XFmPngwyAuS1lYTc/exec"; // replace with Apps Script Web App URL
+
+    // Dynamically build season dropdown (2017 -> current year or beyond)
+    const seasonSelect = document.getElementById("season");
+    const startYear = 2017;
+    const currentYear = new Date().getFullYear();
+    const endYear = Math.max(currentYear, 2025);
+
+    let defaultSeason = currentYear;
+    if (defaultSeason < startYear) defaultSeason = startYear;
+
+    for (let year = startYear; year <= endYear; year++) {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      if (year === defaultSeason) {
+        option.selected = true;
+      }
+      seasonSelect.appendChild(option);
+    }
+
+    // Handle form submission
+    document.getElementById("playerForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const player = {
+        name: document.getElementById("name").value,
+        position: document.getElementById("position").value,
+        jersey: document.getElementById("jersey").value,
+        season: document.getElementById("season").value
+      };
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify(player)
+      })
+      .then(res => res.text())
+      .then(response => {
+        document.getElementById("status").innerText = "✅ Player added!";
+        document.getElementById("playerForm").reset();
+
+        // Reset dropdown back to default season
+        seasonSelect.value = defaultSeason;
+      })
+      .catch(err => {
+        document.getElementById("status").innerText = "❌ Error: " + err;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Five Stripes Roster</title>
+</head>
+<body>
+  <h2>Soccer Roster</h2>
+
+  <label for="seasonSelect">Select Season:</label>
+  <select id="seasonSelect">
+    <option value="">-- All Seasons --</option>
+  </select>
+
+  <table border="1" id="rosterTable" style="margin-top:15px;">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Position</th>
+        <th>Jersey</th>
+        <th>Season</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwTkPxRARoe0R5Q8KEUp9TfkEaY9nADcGEIwktZO__LdInkJS37XFmPngwyAuS1lYTc/exec"; // replace with Apps Script Web App URL
+    let rosterData = [];
+
+    // Dynamically build season dropdown (2017 -> current year or beyond)
+    const seasonSelect = document.getElementById("seasonSelect");
+    const startYear = 2017;
+    const currentYear = new Date().getFullYear();
+    const endYear = Math.max(currentYear, 2025);
+
+    let defaultSeason = currentYear;
+    if (defaultSeason < startYear) defaultSeason = startYear;
+
+    for (let year = startYear; year <= endYear; year++) {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      if (year === defaultSeason) {
+        option.selected = true;
+      }
+      seasonSelect.appendChild(option);
+    }
+
+    // Fetch data once and store in memory
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(data => {
+        rosterData = data;
+        renderTable(); // show table with default season
+      });
+
+    // Handle season filter change
+    seasonSelect.addEventListener("change", renderTable);
+
+    function renderTable() {
+      const tbody = document.querySelector("#rosterTable tbody");
+      tbody.innerHTML = "";
+
+      // Get selected season (default = current year, if within range)
+      const selectedSeason = seasonSelect.value;
+
+      // Filter by season (if selected)
+      let filtered = rosterData;
+      if (selectedSeason) {
+        filtered = rosterData.filter(row => row[3] == selectedSeason);
+      }
+
+      // Sort by jersey number (column index 2)
+      filtered.sort((a, b) => Number(a[2]) - Number(b[2]));
+
+      // Build table
+      filtered.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(cell => {
+          const td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
+
